@@ -711,17 +711,21 @@ class ConfigManager(object):
             )
 
     def _is_db2_blob(self, source_column_name: str, target_column_name: str) -> bool:
-        """Returns True when either source or target column is Db2 (LUW and z/OS) BLOB data type."""
+        """Returns True when either source or target column is a Db2 BLOB."""
         return self._is_raw_data_type(
             "db2", source_column_name, target_column_name, ["BLOB"]
         ) or self._is_raw_data_type(
             "db2_zos", source_column_name, target_column_name, ["BLOB"]
+        ) or self._is_raw_data_type(
+            "db2_iseries", source_column_name, target_column_name, ["BLOB"]
         )
 
     def _is_db2_xml(self, source_column_name: str, target_column_name: str) -> bool:
         """Returns True when either source or target column is Db2 XML data type."""
         return self._is_raw_data_type(
             "db2", source_column_name, target_column_name, ["XML"]
+        ) or self._is_raw_data_type(
+            "db2_iseries", source_column_name, target_column_name, ["XML"]
         )
 
     def _is_db2_zos_blob(
@@ -1465,7 +1469,7 @@ class ConfigManager(object):
         Mutates string_column_ifnull_limits to contain a dict of column names with replacement token length limits:
             {"col1": 10, "col2": 12, "col_unlimited": None}
         """
-        if not casefold_columns or client.name != "db2":
+        if not casefold_columns or client.name not in ("db2", "db2_iseries"):
             return {}
         table_schema = {k: v for k, v in ibis_table.schema().items()}
         for casefold_column, column in casefold_columns.items():

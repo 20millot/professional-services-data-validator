@@ -28,6 +28,7 @@ SUPPORTS_SORT_BY_RANDOM = [
     "postgres",
     "mssql",
     "db2",
+    "db2_iseries",
     "mysql",
     "redshift",
     "snowflake",

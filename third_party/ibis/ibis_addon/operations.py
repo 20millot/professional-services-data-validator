@@ -81,6 +81,11 @@ except Exception:
     Db2ExprTranslator = None
     Db2zOSExprTranslator = None
 
+try:
+    from third_party.ibis.ibis_db2_iseries.compiler import Db2ISeriesExprTranslator
+except ImportError:
+    Db2ISeriesExprTranslator = None
+
 # Oracle requires oracledb
 try:
     from third_party.ibis.ibis_oracle.compiler import OracleExprTranslator
@@ -455,6 +460,14 @@ if Db2zOSExprTranslator:
     Db2zOSExprTranslator._registry[BinaryLength] = sa_format_binary_length
     Db2zOSExprTranslator._registry[ops.Coalesce] = _sa_coalesce_with_literal
     Db2zOSExprTranslator._registry[PaddedCharLength] = Db2zOSExprTranslator._registry[
+        ops.StringLength
+    ]
+
+if Db2ISeriesExprTranslator:
+    Db2ISeriesExprTranslator._registry[RawSQL] = sa_format_raw_sql
+    Db2ISeriesExprTranslator._registry[BinaryLength] = sa_format_binary_length
+    Db2ISeriesExprTranslator._registry[ops.RStrip] = _sa_whitespace_rstrip
+    Db2ISeriesExprTranslator._registry[PaddedCharLength] = Db2ISeriesExprTranslator._registry[
         ops.StringLength
     ]
 

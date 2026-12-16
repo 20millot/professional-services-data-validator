@@ -96,6 +96,7 @@ The data validation tool supports the following connection types.
 * [Impala](#impala)
 * [Hive](#hive)
 * [Db2 LUW](#db2)
+* [Db2 for IBM i (AS/400)](#db2-for-ibm-i-as400)
 * [Db2 z/OS](#db2_zos)
 * [AlloyDB](#alloydb)
 * [Snowflake](#snowflake)
@@ -458,6 +459,56 @@ data-validation connections add -c db2conn DB2 \
   --user=dvt --password=DVTS3cret \
   --connect-args='{"Security": "SSL", "SSLClientKeystoredb": "/path/to/file.kdb", "SSLClientKeystash": "/path/to/file.sth"}'
 ```
+
+## Db2 for IBM i (AS/400)
+
+`DB2_ISERIES` is experimental and requires Python 3.10 or later,
+`ibm_db_sa` 0.5.x and `pyodbc`, as well as the separately installed
+[IBM i Access ODBC driver](https://ibmi-oss-docs.readthedocs.io/en/latest/odbc/installation.html)
+and an ODBC driver manager. Install the Python packages in the DVT environment:
+
+```
+pip install "ibm_db_sa>=0.5,<0.6" pyodbc
+```
+
+Configure either `--host` or an existing `--dsn`, not both. `--odbc-driver`
+overrides the registered driver name for host connections. `--database` is
+the optional relational database name, not the library containing the tables.
+Specify library-qualified tables as `LIBRARY.TABLE` in validations.
+Additional IBM i ODBC connection keywords may be supplied as a JSON object in
+`--connect-args`; connection identity and credentials must use their dedicated
+fields. For example, on a POSIX shell:
+
+```
+data-validation connections add -c ibmi DB2_ISERIES \
+  --host=ibmi.example.com --user=DVT_USER \
+  --connect-args='{"SSL":"1"}'
+```
+
+Supply the password securely using DVT's secret-manager support or a protected
+ODBC DSN. `SSL=1` requires the IBM i server and driver to be configured for TLS;
+consult the [IBM i ODBC connection documentation](https://ibmi-oss-docs.readthedocs.io/en/latest/odbc/using.html).
+Do not assume TLS is enabled by default.
+
+The user needs SELECT authority on validation tables and the relevant QSYS2
+catalog views. Custom-query validation also needs CREATE VIEW and DROP authority
+in the current schema to inspect query column types. Normal unquoted names are
+folded to uppercase; mixed-case SQL names are passed through, but quoted
+all-lowercase names and case-sensitive query column aliases have not been
+verified. Custom-query cursor metadata does not distinguish integer widths.
+Tables and custom queries containing DECFLOAT are rejected because the
+SQLAlchemy dialect maps it to a binary floating-point type, which can lose
+precision. Use an explicitly cast, suitable fixed-precision DECIMAL in a
+custom query when its range and scale are appropriate for the data.
+This backend has not yet been validated against a live IBM i instance; verify
+types, CCSIDs, SQL functions and results on the target system before production.
+Row hashing uses `HASH_SHA256`, introduced in IBM i 7.4, with UTF-8 conversion;
+earlier IBM i versions are not supported for row hashing.
+Table discovery includes SQL tables and IBM i physical files; views, logical
+files and aliases are included when views are requested. For the optional live
+smoke test, set `DB2_ISERIES_HOST`, `DB2_ISERIES_USER`,
+`DB2_ISERIES_PASSWORD`, `DB2_ISERIES_SCHEMA`, and `DB2_ISERIES_TABLE`, then
+run `pytest tests/system/data_sources/test_db2_iseries.py`.
 
 ## Db2 z/OS
 

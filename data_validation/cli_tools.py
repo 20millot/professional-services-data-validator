@@ -221,6 +221,15 @@ CONNECTION_SOURCE_FIELDS = {
         ["driver", "Driver link in Db2 to connect to (default ibm_db_sa)"],
         ["connect_args", "(Optional) Additional connection argument mapping"],
     ],
+    consts.SOURCE_TYPE_DB2_ISERIES: [
+        ["host", "IBM i system host (alternative to DSN)"],
+        ["dsn", "IBM i Access ODBC data source name (alternative to host)"],
+        ["user", "IBM i user"],
+        ["password", "IBM i password"],
+        ["database", "Optional relational database name"],
+        ["odbc_driver", "ODBC driver name (default IBM i Access ODBC Driver)"],
+        ["connect_args", "Additional IBM i ODBC connection keywords as a JSON object"],
+    ],
     consts.SOURCE_TYPE_DB2_ZOS: [
         ["host", "Db2 host"],
         ["port", "Db2 port (50000 if not provided)"],
